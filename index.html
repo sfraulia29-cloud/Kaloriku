@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KaloriKu - Pemindai Kalori Makanan</title>
+  <meta name="description" content="Foto makananmu, AI memperkirakan kalori dan gizinya.">
+  <meta name="theme-color" content="#16a34a">
+
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="KaloriKu">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <img src="icon-192.png" alt="" width="32" height="32">
+    <span>KaloriKu</span>
+  </div>
+  <div class="top-actions">
+    <span id="offlinePill" class="pill" hidden>Offline</span>
+    <button id="installBtn" class="pill-btn" type="button" hidden>⬇ Pasang</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ===================== TAB: ANALISIS ===================== -->
+  <section id="view-scan" class="view active" aria-label="Analisis makanan">
+
+    <div id="installBanner" class="banner" hidden>
+      <div class="banner-text">
+        <strong>Pasang ke Layar Utama</strong>
+        <span>Buka KaloriKu langsung dari HP, seperti aplikasi biasa.</span>
+      </div>
+      <button id="bannerInstall" class="btn-small" type="button">Pasang</button>
+      <button id="bannerClose" class="icon-btn" type="button" aria-label="Tutup">✕</button>
+    </div>
+
+    <!-- Awal -->
+    <div id="state-idle">
+      <div class="hero">
+        <h1>Kenali kalori makananmu</h1>
+        <p>Foto makanan, AI akan memperkirakan kalori dan gizinya.</p>
+      </div>
+
+      <button id="btnCamera" class="btn-big" type="button">
+        <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 8h3l1.6-2.4A1 1 0 0 1 9.4 5h5.2a1 1 0 0 1 .8.6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/>
+          <circle cx="12" cy="13.2" r="3.6"/>
+        </svg>
+        <span class="btn-big-title">Foto Makanan</span>
+        <span class="btn-big-sub">Buka kamera</span>
+      </button>
+
+      <button id="btnGallery" class="btn-outline" type="button">🖼️ Pilih dari Galeri</button>
+
+      <div class="card today-mini">
+        <div class="mini-top">
+          <span class="muted">Hari ini</span>
+          <button id="goHistory" class="btn-link" type="button">Lihat riwayat ›</button>
+        </div>
+        <div class="mini-row"><strong id="miniKcal">0</strong> <span class="muted">/ <span id="miniTarget">2.000</span> kkal</span></div>
+        <div class="bar"><div id="miniBar" class="bar-fill"></div></div>
+        <div class="muted small" id="miniCount">Belum ada makanan tercatat.</div>
+      </div>
+
+      <p class="disclaimer">⚠️ Ini perkiraan AI, bukan pengganti saran ahli gizi.</p>
+    </div>
+
+    <!-- Menganalisis -->
+    <div id="state-loading" hidden>
+      <div class="photo-wrap">
+        <img id="loadingImg" alt="Foto makanan">
+        <div class="scanline"></div>
+      </div>
+      <div class="loader" role="status" aria-live="polite">
+        <div class="loader-emoji" id="loaderEmoji">🔍</div>
+        <div class="dots"><i></i><i></i><i></i></div>
+        <p id="loaderText">Mengenali makanan…</p>
+      </div>
+    </div>
+
+    <!-- Hasil -->
+    <div id="state-result" hidden>
+      <div class="photo-wrap"><img id="resultImg" alt="Foto makanan"></div>
+      <div id="resultBody"></div>
+      <div class="action-bar">
+        <button id="btnSave" class="btn-primary" type="button">💾 Simpan ke Riwayat</button>
+        <button id="btnAgain" class="btn-outline" type="button">📷 Foto Lagi</button>
+      </div>
+    </div>
+
+    <!-- Gagal -->
+    <div id="state-error" hidden>
+      <div class="card error-card">
+        <div class="error-emoji">😕</div>
+        <h2>Analisis gagal</h2>
+        <p id="errorText"></p>
+        <div class="btn-row">
+          <button id="btnRetry" class="btn-primary" type="button">Coba Lagi</button>
+          <button id="btnErrBack" class="btn-outline" type="button">Foto Lain</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB: RIWAYAT ===================== -->
+  <section id="view-history" class="view" aria-label="Riwayat makanan">
+    <h1 class="page-title">Riwayat Makanan</h1>
+
+    <div class="card total-card">
+      <div class="muted-light">Total kalori hari ini</div>
+      <div class="total-kcal"><span id="histTotal">0</span> kkal</div>
+      <div class="bar bar-light"><div id="histBar" class="bar-fill"></div></div>
+      <div class="bar-label">
+        <span id="histPct">0% dari target</span>
+        <label>Target
+          <input id="targetInput" type="number" inputmode="numeric" min="500" max="6000" step="50"> kkal
+        </label>
+      </div>
+      <div class="macro-grid" id="histMacros"></div>
+    </div>
+
+    <h2 class="section-title">Hari ini</h2>
+    <div id="todayList"></div>
+
+    <h2 class="section-title">Hari sebelumnya</h2>
+    <div id="pastList"></div>
+
+    <button id="btnClear" class="btn-link danger" type="button">Hapus semua riwayat</button>
+    <p class="disclaimer">⚠️ Ini perkiraan AI, bukan pengganti saran ahli gizi.</p>
+  </section>
+
+</main>
+
+<nav class="bottom-nav" aria-label="Navigasi utama">
+  <button class="nav-btn active" data-view="scan" type="button"><span class="nav-ico">📷</span><span>Analisis</span></button>
+  <button class="nav-btn" data-view="history" type="button"><span class="nav-ico">📒</span><span>Riwayat</span></button>
+</nav>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- input file tersembunyi: kamera & galeri -->
+<input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+<input id="galleryInput" type="file" accept="image/*" hidden>
+
+<!-- Detail riwayat -->
+<dialog id="detailDialog" class="sheet">
+  <div class="sheet-head">
+    <h2 id="detailTitle">Detail</h2>
+    <button class="icon-btn" data-close type="button" aria-label="Tutup">✕</button>
+  </div>
+  <div id="detailBody" class="sheet-body"></div>
+</dialog>
+
+<!-- Petunjuk pasang -->
+<dialog id="installDialog" class="sheet">
+  <div class="sheet-head">
+    <h2>Pasang ke Layar Utama</h2>
+    <button class="icon-btn" data-close type="button" aria-label="Tutup">✕</button>
+  </div>
+  <div class="sheet-body">
+    <div class="card">
+      <h3> iPhone / iPad (Safari)</h3>
+      <ol class="steps">
+        <li>Buka KaloriKu di <b>Safari</b> (bukan di dalam aplikasi lain).</li>
+        <li>Ketuk tombol <b>Share</b> (kotak dengan panah ke atas ⬆️) di bawah layar.</li>
+        <li>Gulir lalu pilih <b>Add to Home Screen</b> (Tambah ke Layar Utama).</li>
+        <li>Ketuk <b>Add</b> di pojok kanan atas. Selesai! 🎉</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>🤖 Android (Chrome)</h3>
+      <ol class="steps">
+        <li>Ketuk tombol <b>Pasang</b> di bagian atas, atau</li>
+        <li>Buka menu <b>⋮</b> di Chrome → <b>Install app</b> / <b>Tambahkan ke layar utama</b>.</li>
+        <li>Konfirmasi dengan <b>Install</b>.</li>
+      </ol>
+    </div>
+  </div>
+</dialog>
+
+<script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "functions": { "api/analyze.js": { "maxDuration": 60 } },
+  "headers": [
+    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+  ]
+}
